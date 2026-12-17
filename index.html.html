@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Campus Planner - PKN STAN</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              800: '#1e3a5f',
+              900: '#0f172a',
+              950: '#0b1120'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 p-8 text-center text-white">
+        <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <i data-lucide="graduation-cap" class="w-8 h-8 text-white"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">My Campus Planner</h1>
+        <p class="text-slate-300 text-sm mt-1">Personal Academic Management System • PKN STAN</p>
+        <span class="inline-block mt-3 px-3 py-1 bg-slate-800 text-blue-300 text-xs font-medium rounded-full border border-slate-700">
+          Semester Ganjil 2026/2027
+        </span>
+      </div>
+
+      <form id="login-form" class="p-8 space-y-5">
+        <div class="flex items-start gap-2.5 text-xs font-medium text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <i data-lucide="shield-check" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+          <span>Akses privat khusus pemilik akun terdaftar (hash SHA-256). Tidak tersedia registrasi publik.</span>
+        </div>
+
+        <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Username / NIM</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input id="login-username" type="text" required placeholder="Masukkan NIM (4121240043)"
+              class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input id="login-password" type="password" required placeholder="Masukkan kata sandi"
+              class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-slate-900 hover:bg-blue-900 text-white font-semibold py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer">
+          Masuk ke Dashboard
+        </button>
+      </form>
+    </div>
+    <p class="mt-6 text-xs text-slate-500">PKN STAN • Personal Academic Workspace</p>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-slate-900 text-slate-200 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <div class="p-5 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow">
+            <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-white text-sm leading-tight">My Campus Planner</h2>
+            <p class="text-[11px] text-slate-400">PKN STAN • Ganjil 2026/2027</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-1 text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-nav="assignments" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+          <span>Semua Tugas</span>
+        </button>
+        <button data-nav="calendar" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+          <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+          <span>Kalender</span>
+        </button>
+
+        <!-- Expandable Courses -->
+        <div class="pt-1">
+          <button id="toggle-courses-btn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+              <span>Mata Kuliah (8)</span>
+            </span>
+            <i id="courses-chevron" data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
+          <div id="sidebar-courses" class="mt-1 ml-4 pl-3 border-l border-slate-700 space-y-1"></div>
+        </div>
+
+        <div class="pt-2 mt-2 border-t border-slate-800 space-y-1">
+          <button data-nav="materials" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+            <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i>
+            <span>Materi dan Dokumen</span>
+          </button>
+          <button data-nav="submissions" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+            <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+            <span>Riwayat Pengumpulan</span>
+          </button>
+          <button data-nav="notes" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+            <span>Catatan Kuliah</span>
+          </button>
+          <button data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span>Pengaturan</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="p-3 border-t border-slate-800">
+        <div class="flex items-center gap-2.5 px-3 py-2 mb-2 bg-slate-800/70 rounded-xl">
+          <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs shrink-0">ST</div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white truncate">NIM 4121240043</p>
+            <p class="text-[10px] text-slate-400">21 SKS Aktif</p>
+          </div>
+        </div>
+        <button id="logout-btn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-red-300 hover:bg-red-500/10 hover:text-red-200 transition-colors cursor-pointer">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar -->
+      <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" class="lg:hidden p-2 -ml-2 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h1 id="page-title" class="text-lg font-bold text-slate-900 truncate">Dashboard Utama</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="header-add-task-btn" class="hidden sm:flex items-center gap-1.5 bg-slate-900 hover:bg-blue-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Tugas</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="notif-btn" class="relative p-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notif-badge" class="hidden absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+              <div class="p-3 border-b border-slate-100 flex items-center justify-between">
+                <span class="font-semibold text-sm text-slate-900">Pengingat Deadline</span>
+                <button id="close-notif-btn" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Content -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div id="modal-root" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 overflow-y-auto"></div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & INITIAL SEED DATA
+    // =========================================================================
+    const NIM_OWNER = '4121240043';
+    const LMS_URL = 'https://lms.pknstan.ac.id/';
+    const GDRIVE_URL = 'https://drive.google.com/';
+    const STORAGE_KEY = 'mcp_pknstan_data_v1';
+    const AUTH_SESSION_KEY = 'mcp_pknstan_session_v1';
+
+    const COURSES = [
+      { id: 'mkn', name: 'Manajemen Kas Negara', code: 'MKN-301', sks: 2, color: '#1e3a8a', lecturer: 'Dr. Hendra Pratama' },
+      { id: 'mkdd', name: 'Manajemen Keuangan Daerah dan Desa', code: 'MKDD-302', sks: 3, color: '#2563eb', lecturer: 'Siti Rahmawati, M.Ak.' },
+      { id: 'pbn', name: 'Pelaksanaan Belanja Negara', code: 'PBN-303', sks: 3, color: '#0284c7', lecturer: 'Budi Santoso, M.P.A.' },
+      { id: 'pip', name: 'Pembiayaan dan Investasi Pemerintah', code: 'PIP-304', sks: 3, color: '#0369a1', lecturer: 'Rina Wijaya, Ph.D.' },
+      { id: 'pbk', name: 'Penganggaran Berbasis Kinerja', code: 'PBK-305', sks: 2, color: '#1d4ed8', lecturer: 'Agus Setiawan, M.Si.' },
+      { id: 'pipajak', name: 'Perpajakan Instansi Pemerintah', code: 'PIPJ-306', sks: 2, color: '#0f766e', lecturer: 'Dian Kurnia, M.Ak.' },
+      { id: 'metpen', name: 'Metodologi Penelitian', code: 'METP-307', sks: 3, color: '#4338ca', lecturer: 'Prof. Bambang Suryo' },
+      { id: 'ekokaw', name: 'Ekonomi Kawasan', code: 'EKAW-308', sks: 3, color: '#334155', lecturer: 'Nadia Kusuma, M.Ec.' }
+    ];
+
+    const STATUS_OPTIONS = ['Belum dikerjakan', 'Sedang dikerjakan', 'Siap dikumpulkan', 'Sudah dikumpulkan'];
+    const PRIORITY_OPTIONS = ['Rendah', 'Sedang', 'Tinggi', 'Mendesak'];
+    const DOC_CATEGORIES = [
+      'Materi perkuliahan', 'PPT dosen', 'PDF materi', 'Modul',
+      'Jurnal dan referensi', 'Tugas individu', 'Tugas kelompok',
+      'Hasil pengerjaan', 'Bukti pengumpulan'
+    ];
+
+    const addDaysISO = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    };
+
+    const getDaysUntil = (dateStr) => {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    };
+
+    const getDefaultData = (defaultPassHash) => ({
+      passwordHash: defaultPassHash,
+      assignments: [
+        {
+          id: 'a1', title: 'Analisis Cash Flow Forecasting RKUN', courseId: 'mkn',
+          description: 'Buat analisis proyeksi arus kas harian RKUN menggunakan data simulasi Kemenkeu.',
+          givenDate: addDaysISO(-7), deadline: addDaysISO(2), priority: 'Mendesak',
+          status: 'Sedang dikerjakan', notes: 'Periksa kembali asumsi penerimaan pajak akhir bulan.',
+          referenceLink: 'https://djpb.kemenkeu.go.id/', platform: 'LMS PKN STAN',
+          submissionLink: LMS_URL, attachmentName: 'Data_Simulasi_RKUN.xlsx', attachmentData: ''
+        },
+        {
+          id: 'a2', title: 'Review APBDes & Dana Desa 2026', courseId: 'mkdd',
+          description: 'Evaluasi alokasi dan penyerapan Dana Desa di satu kabupaten pilihan.',
+          givenDate: addDaysISO(-10), deadline: addDaysISO(5), priority: 'Tinggi',
+          status: 'Belum dikerjakan', notes: 'Gunakan laporan DJPK terbaru.',
+          referenceLink: 'https://djpk.kemenkeu.go.id/', platform: 'Google Drive',
+          submissionLink: GDRIVE_URL, attachmentName: '', attachmentData: ''
+        },
+        {
+          id: 'a3', title: 'Simulasi SPM-LS dan SPP Belanja Modal', courseId: 'pbn',
+          description: 'Susun dokumen SPP dan SPM berdasarkan studi kasus pengadaan gedung.',
+          givenDate: addDaysISO(-14), deadline: addDaysISO(0), priority: 'Mendesak',
+          status: 'Siap dikumpulkan', notes: 'PDF sudah dicek ulang, tinggal unggah ke LMS.',
+          referenceLink: '', platform: 'LMS PKN STAN',
+          submissionLink: LMS_URL, attachmentName: 'SPM_LS_4121240043.pdf', attachmentData: ''
+        },
+        {
+          id: 'a4', title: 'Resume Obligasi Negara Ritel (ORI)', courseId: 'pip',
+          description: 'Ringkasan struktur kupon, tenor, dan risiko pembiayaan SBN ritel.',
+          givenDate: addDaysISO(-15), deadline: addDaysISO(-2), priority: 'Sedang',
+          status: 'Belum dikerjakan', notes: 'Segera koordinasi dengan dosen.',
+          referenceLink: 'https://www.djppr.kemenkeu.go.id/', platform: 'LMS PKN STAN',
+          submissionLink: LMS_URL, attachmentName: '', attachmentData: ''
+        },
+        {
+          id: 'a5', title: 'Matriks Logframe & IKU K/L', courseId: 'pbk',
+          description: 'Susun indikator kinerja utama dan logical framework untuk unit eselon II.',
+          givenDate: addDaysISO(-12), deadline: addDaysISO(-5), priority: 'Sedang',
+          status: 'Sudah dikumpulkan', notes: 'Sudah dikonfirmasi terkumpul via LMS.',
+          referenceLink: '', platform: 'LMS PKN STAN',
+          submissionLink: LMS_URL, attachmentName: 'Matriks_PBK_4121240043.docx', attachmentData: ''
+        },
+        {
+          id: 'a6', title: 'Proposal Bab 1-3 Penelitian', courseId: 'metpen',
+          description: 'Draft lengkap latar belakang, tinjauan pustaka, dan metodologi.',
+          givenDate: addDaysISO(-5), deadline: addDaysISO(12), priority: 'Tinggi',
+          status: 'Sedang dikerjakan', notes: 'Minimal 15 jurnal bereputasi.',
+          referenceLink: 'https://scholar.google.com/', platform: 'Google Drive',
+          submissionLink: GDRIVE_URL, attachmentName: 'Draft_Proposal_v1.docx', attachmentData: ''
+        }
+      ],
+      submissions: [
+        {
+          id: 's1', assignmentId: 'a5', assignmentTitle: 'Matriks Logframe & IKU K/L',
+          courseId: 'pbk', platform: 'LMS PKN STAN', fileName: 'Matriks_PBK_4121240043.docx',
+          link: LMS_URL, submittedAt: `${addDaysISO(-5)} 19:42 WIB`,
+          proofNote: 'Berhasil upload di LMS Pertemuan 6.'
+        }
+      ],
+      materials: [
+        {
+          id: 'm1', courseId: 'mkn', title: 'Slide Pertemuan 5 - TSA & Pengelolaan Kas',
+          category: 'PPT dosen', fileName: 'MKN_P05_TSA.pptx', fileSize: '3.2 MB',
+          uploadedAt: addDaysISO(-6), notes: 'Fokus pada mekanisme sweeping rekening.', fileData: ''
+        },
+        {
+          id: 'm2', courseId: 'mkdd', title: 'UU HKPD No. 1 Tahun 2022',
+          category: 'PDF materi', fileName: 'UU_1_2022_HKPD.pdf', fileSize: '1.8 MB',
+          uploadedAt: addDaysISO(-10), notes: 'Bahan utama untuk UTS dan review APBDes.', fileData: ''
+        },
+        {
+          id: 'm3', courseId: 'pbn', title: 'Modul Praktik SPM & SP2D',
+          category: 'Modul', fileName: 'Modul_PBN_2026.pdf', fileSize: '4.5 MB',
+          uploadedAt: addDaysISO(-12), notes: 'Berisi contoh kasus belanja barang & modal.', fileData: ''
+        }
+      ],
+      notes: [
+        {
+          id: 'n1', courseId: 'mkn', title: 'Pertemuan 5: Treasury Single Account (TSA)',
+          date: addDaysISO(-6),
+          summary: 'TSA bertujuan mengkonsolidasikan seluruh saldo kas pemerintah pada satu rekening di Bank Indonesia untuk meminimalkan idle cash dan biaya bunga.',
+          todo: 'Pahami alur RKUN vs RPKBUN; Latihan soal cash forecasting',
+          references: 'UU Perbendaharaan Negara No. 1/2004',
+          linkedAssignmentId: 'a1'
+        },
+        {
+          id: 'n2', courseId: 'metpen', title: 'Catatan Bimbingan Topik KTTA / Skripsi',
+          date: addDaysISO(-3),
+          summary: 'Topik disarankan fokus pada efektivitas digitalisasi pembayaran daerah (QRIS/KKPD) terhadap efisiensi belanja.',
+          todo: 'Cari 10 jurnal Sinta 2 / Scopus; Tentukan objek penelitian',
+          references: 'Google Scholar, Portal Garuda',
+          linkedAssignmentId: 'a6'
+        }
+      ],
+      notifPrefs: { d7: true, d3: true, d1: true, d0: true, overdue: true },
+      readNotifIds: []
+    });
+
+    // =========================================================================
+    // STATE & CRYPTO (SHA-256)
+    // =========================================================================
+    let state = null;
+    let activeView = 'dashboard';
+    let courseTab = 'tugas';
+    let coursesExpanded = true;
+    let calendarMode = 'month';
+    let calendarDate = new Date();
+    let filters = { search: '', course: 'all', status: 'all', priority: 'all', matSearch: '', matCourse: 'all', matCat: 'all' };
+    let barChartInstance = null;
+    let pieChartInstance = null;
+
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Penyimpanan browser penuh (hapus lampiran besar jika perlu).', 'error');
+      }
+    }
+
+    async function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+          return;
+        } catch (e) {
+          console.error('Failed to parse saved state:', e);
+        }
+      }
+      const defaultHash = await sha256('stan2026');
+      state = getDefaultData(defaultHash);
+      saveState();
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-[60] ${type === 'error' ? 'bg-red-700' : 'bg-slate-900'} text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getDeadlineBadge(deadline, status) {
+      if (status === 'Sudah dikumpulkan') {
+        return { label: 'Selesai', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' };
+      }
+      const days = getDaysUntil(deadline);
+      if (days < 0) return { label: `Terlambat ${Math.abs(days)} hari`, color: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' };
+      if (days === 0) return { label: 'Hari ini!', color: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' };
+      if (days <= 2) return { label: `${days} hari lagi`, color: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' };
+      if (days <= 7) return { label: `${days} hari lagi`, color: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' };
+      return { label: `${days} hari lagi`, color: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' };
+    }
+
+    function getStatusStyle(status) {
+      switch (status) {
+        case 'Belum dikerjakan': return 'bg-slate-100 text-slate-700';
+        case 'Sedang dikerjakan': return 'bg-blue-100 text-blue-700';
+        case 'Siap dikumpulkan': return 'bg-amber-100 text-amber-800';
+        case 'Sudah dikumpulkan': return 'bg-emerald-100 text-emerald-700';
+        default: return 'bg-slate-100 text-slate-700';
+      }
+    }
+
+    function getPriorityStyle(priority) {
+      switch (priority) {
+        case 'Mendesak': return 'text-red-700 bg-red-50 border-red-200';
+        case 'Tinggi': return 'text-orange-700 bg-orange-50 border-orange-200';
+        case 'Sedang': return 'text-blue-700 bg-blue-50 border-blue-200';
+        default: return 'text-slate-600 bg-slate-50 border-slate-200';
+      }
+    }
+
+    function getNotifications() {
+      const items = [];
+      state.assignments.forEach((a) => {
+        if (a.status === 'Sudah dikumpulkan') return;
+        const days = getDaysUntil(a.deadline);
+        const course = COURSES.find((c) => c.id === a.courseId);
+        if (days < 0 && state.notifPrefs.overdue) {
+          items.push({ id: `ov-${a.id}`, title: `Terlambat: ${a.title}`, desc: `${course?.name || ''} (${Math.abs(days)} hari lewat)`, severity: 'red' });
+        } else if (days === 0 && state.notifPrefs.d0) {
+          items.push({ id: `d0-${a.id}`, title: `Deadline Hari Ini: ${a.title}`, desc: `${course?.name || ''} • Batas akhir hari ini`, severity: 'red' });
+        } else if (days === 1 && state.notifPrefs.d1) {
+          items.push({ id: `d1-${a.id}`, title: `Besok Deadline: ${a.title}`, desc: `${course?.name || ''} • 1 hari tersisa`, severity: 'amber' });
+        } else if (days <= 3 && days > 1 && state.notifPrefs.d3) {
+          items.push({ id: `d3-${a.id}`, title: `Mendekati Deadline: ${a.title}`, desc: `${course?.name || ''} • ${days} hari tersisa`, severity: 'amber' });
+        } else if (days <= 7 && days > 3 && state.notifPrefs.d7) {
+          items.push({ id: `d7-${a.id}`, title: `Pengingat 7 Hari: ${a.title}`, desc: `${course?.name || ''} • ${days} hari tersisa`, severity: 'blue' });
+        }
+      });
+      return items;
+    }
+
+    // =========================================================================
+    // RENDERING: SIDEBAR & HEADER
+    // =========================================================================
+    function renderSidebarCourses() {
+      const container = document.getElementById('sidebar-courses');
+      container.innerHTML = COURSES.map((c) => {
+        const active = activeView === `course:${c.id}`;
+        return `
+          <button data-nav="course:${c.id}" class="nav-btn w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between gap-2 cursor-pointer ${active ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}">
+            <span class="truncate">${escapeHtml(c.name)}</span>
+            <span class="text-[10px] shrink-0 opacity-75">${c.sks} SKS</span>
+          </button>
+        `;
+      }).join('');
+      container.classList.toggle('hidden', !coursesExpanded);
+      document.getElementById('courses-chevron').setAttribute('data-lucide', coursesExpanded ? 'chevron-down' : 'chevron-right');
+    }
+
+    function updateActiveNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const target = btn.getAttribute('data-nav');
+        if (target.startsWith('course:')) return;
+        const active = target === activeView;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+          active ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+      });
+      renderSidebarCourses();
+      bindNavButtons();
+    }
+
+    function renderNotifications() {
+      const list = getNotifications();
+      const unread = list.filter((n) => !state.readNotifIds.includes(n.id)).length;
+      const badge = document.getElementById('notif-badge');
+      if (unread > 0) {
+        badge.textContent = unread;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      const listEl = document.getElementById('notif-list');
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="p-5 text-center text-xs text-slate-500">Tidak ada pengingat mendesak saat ini.</div>`;
+      } else {
+        listEl.innerHTML = list.map((n) => `
+          <div class="p-3 hover:bg-slate-50 flex items-start gap-2.5">
+            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.severity === 'red' ? 'bg-red-500' : n.severity === 'amber' ? 'bg-amber-500' : 'bg-blue-500'}"></span>
+            <div>
+              <p class="text-xs font-semibold text-slate-800">${escapeHtml(n.title)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(n.desc)}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // COMPONENT: ASSIGNMENT CARD
+    // =========================================================================
+    function renderAssignmentCardHTML(a) {
+      const course = COURSES.find((c) => c.id === a.courseId);
+      const badge = getDeadlineBadge(a.deadline, a.status);
+      return `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 hover:shadow-md transition-shadow flex flex-col gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md text-white" style="background-color:${course?.color || '#1e3a8a'}">${escapeHtml(course?.code)}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${getPriorityStyle(a.priority)}">${escapeHtml(a.priority)}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border flex items-center gap-1 ${badge.color}">
+                  <span class="w-1.5 h-1.5 rounded-full ${badge.dot}"></span>${escapeHtml(badge.label)}
+                </span>
+              </div>
+              <h4 class="font-semibold text-slate-900 text-base leading-snug">${escapeHtml(a.title)}</h4>
+            </div>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-lg ${getStatusStyle(a.status)}">${escapeHtml(a.status)}</span>
+          </div>
+          <p class="text-sm text-slate-600 line-clamp-2">${escapeHtml(a.description || 'Tidak ada deskripsi tambahan.')}</p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+            <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> Deadline: <strong class="text-slate-700">${escapeHtml(a.deadline)}</strong></span>
+            <span class="flex items-center gap-1"><i data-lucide="upload" class="w-3.5 h-3.5"></i> ${escapeHtml(a.platform)}</span>
+            ${a.attachmentName ? `<span class="flex items-center gap-1 text-blue-600 font-medium"><i data-lucide="file" class="w-3.5 h-3.5"></i> ${escapeHtml(a.attachmentName)}</span>` : ''}
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <a href="${LMS_URL}" target="_blank" rel="noreferrer" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center gap-1">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600"></i> Buka LMS
+              </a>
+              <a href="${GDRIVE_URL}" target="_blank" rel="noreferrer" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center gap-1">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-600"></i> Google Drive
+              </a>
+              ${a.status !== 'Sudah dikumpulkan' ? `
+                <button onclick="openSubmitModal('${a.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Kirim Tugas
+                </button>` : ''}
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="openAssignmentModal('${a.id}')" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer" title="Edit Tugas">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+              </button>
+              <button onclick="confirmDeleteAssignment('${a.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer" title="Hapus Tugas">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN VIEW ROUTER
+    // =========================================================================
+    function renderMain() {
+      const main = document.getElementById('main-content');
+      const titleEl = document.getElementById('page-title');
+
+      if (barChartInstance) { barChartInstance.destroy(); barChartInstance = null; }
+      if (pieChartInstance) { pieChartInstance.destroy(); pieChartInstance = null; }
+
+      if (activeView === 'dashboard') {
+        titleEl.textContent = 'Dashboard Utama';
+        renderDashboard(main);
+      } else if (activeView === 'assignments') {
+        titleEl.textContent = 'Semua Tugas Kuliah';
+        renderAssignmentsView(main);
+      } else if (activeView === 'calendar') {
+        titleEl.textContent = 'Kalender Akademik';
+        renderCalendarView(main);
+      } else if (activeView.startsWith('course:')) {
+        const course = COURSES.find((c) => c.id === activeView.replace('course:', ''));
+        titleEl.textContent = course ? course.name : 'Mata Kuliah';
+        renderCourseView(main, course);
+      } else if (activeView === 'materials') {
+        titleEl.textContent = 'Materi dan Dokumen';
+        renderMaterialsView(main);
+      } else if (activeView === 'submissions') {
+        titleEl.textContent = 'Riwayat Pengumpulan';
+        renderSubmissionsView(main);
+      } else if (activeView === 'notes') {
+        titleEl.textContent = 'Catatan Kuliah';
+        renderNotesView(main);
+      } else if (activeView === 'settings') {
+        titleEl.textContent = 'Pengaturan';
+        renderSettingsView(main);
+      }
+
+      updateActiveNavStyles();
+      renderNotifications();
+      lucide.createIcons();
+    }
+
+    function renderDashboard(main) {
+      const total = state.assignments.length;
+      const belum = state.assignments.filter((a) => a.status === 'Belum dikerjakan').length;
+      const sedang = state.assignments.filter((a) => a.status === 'Sedang dikerjakan').length;
+      const siap = state.assignments.filter((a) => a.status === 'Siap dikumpulkan').length;
+      const selesai = state.assignments.filter((a) => a.status === 'Sudah dikumpulkan').length;
+      const terlambat = state.assignments.filter((a) => a.status !== 'Sudah dikumpulkan' && getDaysUntil(a.deadline) < 0).length;
+      const totalSks = COURSES.reduce((acc, c) => acc + c.sks, 0);
+      const pct = total > 0 ? Math.round((selesai / total) * 100) : 0;
+
+      const upcoming = state.assignments
+        .filter((a) => a.status !== 'Sudah dikumpulkan')
+        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+        .slice(0, 4);
+
+      main.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          ${[
+            { l: 'Total Mata Kuliah', v: COURSES.length, s: `${totalSks} SKS`, c: 'text-slate-900', bg: 'bg-white' },
+            { l: 'Total Tugas', v: total, s: `${pct}% selesai`, c: 'text-blue-700', bg: 'bg-white' },
+            { l: 'Belum Dikerjakan', v: belum, s: 'Perlu dimulai', c: 'text-slate-700', bg: 'bg-white' },
+            { l: 'Sedang Dikerjakan', v: sedang, s: 'Dalam progres', c: 'text-blue-600', bg: 'bg-white' },
+            { l: 'Siap Dikumpulkan', v: siap, s: 'Menunggu upload', c: 'text-amber-600', bg: 'bg-amber-50/40' },
+            { l: 'Sudah Dikumpulkan', v: selesai, s: 'Tercatat di riwayat', c: 'text-emerald-600', bg: 'bg-emerald-50/40' },
+            { l: 'Terlambat', v: terlambat, s: 'Segera tindak lanjuti', c: 'text-red-600', bg: 'bg-red-50/40' },
+            { l: 'Progres Total', v: `${pct}%`, s: 'Semester Ganjil', c: 'text-indigo-700', bg: 'bg-white' }
+          ].map((k) => `
+            <div class="${k.bg} border border-slate-200 rounded-2xl p-4 shadow-xs">
+              <p class="text-xs font-medium text-slate-500">${k.l}</p>
+              <p class="text-2xl font-bold mt-1 ${k.c}">${k.v}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${k.s}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5">
+            <h3 class="font-semibold text-slate-900">Progres Tugas per Mata Kuliah</h3>
+            <p class="text-xs text-slate-500 mb-4">Perbandingan tugas selesai dan belum selesai</p>
+            <div class="h-64 relative"><canvas id="bar-chart"></canvas></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col">
+            <h3 class="font-semibold text-slate-900">Penyelesaian Keseluruhan</h3>
+            <p class="text-xs text-slate-500 mb-3">Rasio tugas selesai vs belum</p>
+            <div class="h-52 relative flex-1"><canvas id="pie-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-semibold text-slate-900">Deadline Terdekat</h3>
+              <p class="text-xs text-slate-500">Diurutkan berdasarkan tanggal pengumpulan paling dekat</p>
+            </div>
+            <button onclick="navigateTo('assignments')" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">Lihat Semua</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${upcoming.length ? upcoming.map(renderAssignmentCardHTML).join('') : '<p class="text-sm text-slate-500">Semua tugas telah selesai!</p>'}
+          </div>
+        </div>
+      `;
+
+      // Initialize Chart.js charts
+      const barCtx = document.getElementById('bar-chart');
+      barChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: COURSES.map((c) => c.code.split('-')[0]),
+          datasets: [
+            {
+              label: 'Selesai',
+              data: COURSES.map((c) => state.assignments.filter((a) => a.courseId === c.id && a.status === 'Sudah dikumpulkan').length),
+              backgroundColor: '#10b981',
+              borderRadius: 4
+            },
+            {
+              label: 'Belum',
+              data: COURSES.map((c) => state.assignments.filter((a) => a.courseId === c.id && a.status !== 'Sudah dikumpulkan').length),
+              backgroundColor: '#1e3a8a',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } },
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      const pieCtx = document.getElementById('pie-chart');
+      pieChartInstance = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Selesai', 'Belum Selesai'],
+          datasets: [{
+            data: [selesai, Math.max(0, total - selesai)],
+            backgroundColor: ['#10b981', '#1e3a8a'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '65%',
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    function renderAssignmentsView(main) {
+      const list = state.assignments.filter((a) => {
+        const s = filters.search.toLowerCase();
+        const matchS = !s || a.title.toLowerCase().includes(s) || a.description.toLowerCase().includes(s);
+        const matchC = filters.course === 'all' || a.courseId === filters.course;
+        const matchSt = filters.status === 'all' || a.status === filters.status;
+        const matchP = filters.priority === 'all' || a.priority === filters.priority;
+        return matchS && matchC && matchSt && matchP;
+      }).sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+      main.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="relative lg:col-span-2">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+            <input id="f-search" type="text" value="${escapeHtml(filters.search)}" placeholder="Cari nama atau instruksi tugas..."
+              class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <select id="f-course" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="all">Semua Mata Kuliah</option>
+            ${COURSES.map((c) => `<option value="${c.id}" ${filters.course === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+          </select>
+          <select id="f-status" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="all">Semua Status</option>
+            ${STATUS_OPTIONS.map((s) => `<option value="${s}" ${filters.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <select id="f-priority" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="all">Semua Prioritas</option>
+            ${PRIORITY_OPTIONS.map((p) => `<option value="${p}" ${filters.priority === p ? 'selected' : ''}>${p}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-slate-500">Menampilkan <strong>${list.length}</strong> tugas</p>
+          <button onclick="openAssignmentModal()" class="sm:hidden flex items-center gap-1 bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${list.length ? list.map(renderAssignmentCardHTML).join('') : '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500 text-sm">Tidak ada tugas yang sesuai filter.</div>'}
+        </div>
+      `;
+
+      document.getElementById('f-search').addEventListener('input', (e) => { filters.search = e.target.value; renderAssignmentsView(main); lucide.createIcons(); });
+      document.getElementById('f-course').addEventListener('change', (e) => { filters.course = e.target.value; renderAssignmentsView(main); lucide.createIcons(); });
+      document.getElementById('f-status').addEventListener('change', (e) => { filters.status = e.target.value; renderAssignmentsView(main); lucide.createIcons(); });
+      document.getElementById('f-priority').addEventListener('change', (e) => { filters.priority = e.target.value; renderAssignmentsView(main); lucide.createIcons(); });
+    }
+
+    function renderCalendarView(main) {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const monthLabel = calendarDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      let bodyHTML = '';
+
+      if (calendarMode === 'month') {
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) cells += `<div class="h-24 bg-slate-50/60 rounded-xl"></div>`;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayTasks = state.assignments.filter((a) => a.deadline === iso);
+          const isToday = iso === addDaysISO(0);
+          cells += `
+            <div class="h-24 p-1.5 rounded-xl border text-xs overflow-y-auto ${isToday ? 'border-blue-500 bg-blue-50/30' : 'border-slate-200 bg-white'}">
+              <span class="font-semibold ${isToday ? 'text-blue-700' : 'text-slate-700'}">${day}</span>
+              <div class="mt-1 space-y-1">
+                ${dayTasks.map((a) => {
+                  const b = getDeadlineBadge(a.deadline, a.status);
+                  return `<div class="px-1.5 py-0.5 rounded text-[10px] font-medium truncate border ${b.color}" title="${escapeHtml(a.title)}">${escapeHtml(a.title)}</div>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+        bodyHTML = `
+          <div class="overflow-x-auto">
+            <div class="grid grid-cols-7 gap-2 min-w-[640px]">
+              ${['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map((d) => `<div class="text-center text-xs font-semibold text-slate-500 py-1">${d}</div>`).join('')}
+              ${cells}
+            </div>
+          </div>
+        `;
+      } else {
+        bodyHTML = `<div class="space-y-3">` + Array.from({ length: 7 }).map((_, idx) => {
+          const iso = addDaysISO(idx);
+          const list = state.assignments.filter((a) => a.deadline === iso);
+          return `
+            <div class="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div class="w-32 shrink-0">
+                <p class="text-xs font-bold text-slate-900">${iso}</p>
+                <p class="text-[11px] text-slate-500">${idx === 0 ? 'Hari Ini' : `+${idx} hari`}</p>
+              </div>
+              <div class="flex-1 flex flex-wrap gap-2">
+                ${list.length ? list.map((a) => `<span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">${escapeHtml(a.title)}</span>`).join('') : '<span class="text-xs text-slate-400">Tidak ada deadline</span>'}
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      main.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="shiftCalendar(-1)" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <h3 class="font-semibold text-slate-900 min-w-36 text-center">${monthLabel}</h3>
+              <button onclick="shiftCalendar(1)" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <button onclick="setCalMode('month')" class="px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${calendarMode === 'month' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">Bulanan</button>
+              <button onclick="setCalMode('week')" class="px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${calendarMode === 'week' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">Mingguan</button>
+            </div>
+          </div>
+          ${bodyHTML}
+        </div>
+      `;
+    }
+
+    function renderCourseView(main, course) {
+      if (!course) return;
+      let tabContent = '';
+      if (courseTab === 'tugas') {
+        const list = state.assignments.filter((a) => a.courseId === course.id);
+        tabContent = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${list.length ? list.map(renderAssignmentCardHTML).join('') : '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada tugas untuk mata kuliah ini.</div>'}</div>`;
+      } else if (courseTab === 'materi') {
+        const list = state.materials.filter((m) => m.courseId === course.id);
+        tabContent = `
+          <div class="flex justify-end mb-4">
+            <button onclick="openMaterialModal(null, '${course.id}')" class="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Upload Dokumen</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${list.length ? list.map((m) => renderMaterialCardHTML(m)).join('') : '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada dokumen.</div>'}
+          </div>
+        `;
+      } else {
+        const list = state.notes.filter((n) => n.courseId === course.id);
+        tabContent = `
+          <div class="flex justify-end mb-4">
+            <button onclick="openNoteModal(null, '${course.id}')" class="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer"><i data-lucide="plus" class="w-4 h-4"></i> Tulis Catatan</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${list.length ? list.map((n) => renderNoteCardHTML(n)).join('') : '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada catatan kuliah.</div>'}
+          </div>
+        `;
+      }
+
+      main.innerHTML = `
+        <div class="rounded-2xl p-6 text-white shadow-sm flex flex-wrap items-center justify-between gap-4" style="background-color:${course.color}">
+          <div>
+            <span class="text-xs font-semibold px-2.5 py-1 bg-white/20 rounded-full">${course.code} • ${course.sks} SKS</span>
+            <h2 class="text-2xl font-bold mt-2">${escapeHtml(course.name)}</h2>
+            <p class="text-sm text-white/80 mt-1">Dosen: ${escapeHtml(course.lecturer)}</p>
+          </div>
+          <button onclick="openAssignmentModal(null, '${course.id}')" class="bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tugas Baru
+          </button>
+        </div>
+
+        <div class="flex gap-2 border-b border-slate-200">
+          ${[['tugas', 'Tugas'], ['materi', 'Materi & Dokumen'], ['catatan', 'Catatan Kuliah']].map(([id, label]) => `
+            <button onclick="setCourseTab('${id}')" class="px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${courseTab === id ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'}">${label}</button>
+          `).join('')}
+        </div>
+
+        <div>${tabContent}</div>
+      `;
+    }
+
+    function renderMaterialCardHTML(m) {
+      const course = COURSES.find((c) => c.id === m.courseId);
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(course?.code)}</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700">${escapeHtml(m.category)}</span>
+            </div>
+            <h4 class="font-semibold text-slate-900 text-sm">${escapeHtml(m.title)}</h4>
+            <p class="text-xs text-slate-500">${escapeHtml(m.fileName || 'Tanpa file')} • ${escapeHtml(m.fileSize || '-')}</p>
+            ${m.notes ? `<p class="text-xs text-slate-600">${escapeHtml(m.notes)}</p>` : ''}
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
+            <span class="text-slate-400">${escapeHtml(m.uploadedAt)}</span>
+            <div class="flex gap-2">
+              ${m.fileData ? `<a href="${m.fileData}" download="${escapeHtml(m.fileName)}" class="text-blue-600 hover:underline font-medium">Download</a>` : ''}
+              <button onclick="deleteMaterial('${m.id}')" class="text-red-600 hover:underline cursor-pointer">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMaterialsView(main) {
+      const list = state.materials.filter((m) => {
+        const s = filters.matSearch.toLowerCase();
+        const matchS = !s || m.title.toLowerCase().includes(s) || (m.fileName || '').toLowerCase().includes(s);
+        const matchC = filters.matCourse === 'all' || m.courseId === filters.matCourse;
+        const matchCat = filters.matCat === 'all' || m.category === filters.matCat;
+        return matchS && matchC && matchCat;
+      });
+      main.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input id="m-search" type="text" value="${escapeHtml(filters.matSearch)}" placeholder="Cari file atau materi..." class="border border-slate-300 rounded-xl px-3 py-2 text-sm sm:col-span-2" />
+          <select id="m-course" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="all">Semua Mata Kuliah</option>
+            ${COURSES.map((c) => `<option value="${c.id}" ${filters.matCourse === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+          </select>
+          <select id="m-cat" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="all">Semua Kategori</option>
+            ${DOC_CATEGORIES.map((c) => `<option value="${c}" ${filters.matCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="openMaterialModal(null, 'mkn')" class="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Tambah Dokumen
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${list.length ? list.map(renderMaterialCardHTML).join('') : '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Tidak ada dokumen ditemukan.</div>'}
+        </div>
+      `;
+      document.getElementById('m-search').addEventListener('input', (e) => { filters.matSearch = e.target.value; renderMaterialsView(main); lucide.createIcons(); });
+      document.getElementById('m-course').addEventListener('change', (e) => { filters.matCourse = e.target.value; renderMaterialsView(main); lucide.createIcons(); });
+      document.getElementById('m-cat').addEventListener('change', (e) => { filters.matCat = e.target.value; renderMaterialsView(main); lucide.createIcons(); });
+    }
+
+    function renderSubmissionsView(main) {
+      main.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">Tugas</th>
+                  <th class="px-4 py-3">Mata Kuliah</th>
+                  <th class="px-4 py-3">Platform</th>
+                  <th class="px-4 py-3">File Bukti</th>
+                  <th class="px-4 py-3">Waktu Pengumpulan</th>
+                  <th class="px-4 py-3">Link</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.submissions.map((s) => {
+                  const c = COURSES.find((x) => x.id === s.courseId);
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(s.assignmentTitle)}</td>
+                      <td class="px-4 py-3 text-slate-600">${escapeHtml(c?.name)}</td>
+                      <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">${escapeHtml(s.platform)}</span></td>
+                      <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(s.fileName)}</td>
+                      <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(s.submittedAt)}</td>
+                      <td class="px-4 py-3"><a href="${escapeHtml(s.link)}" target="_blank" rel="noreferrer" class="text-xs text-blue-600 hover:underline flex items-center gap-1">Buka <i data-lucide="external-link" class="w-3 h-3"></i></a></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNoteCardHTML(n) {
+      const course = COURSES.find((c) => c.id === n.courseId);
+      const linked = state.assignments.find((a) => a.id === n.linkedAssignmentId);
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex justify-between items-start gap-2">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded text-white" style="background-color:${course?.color || '#1e3a8a'}">${escapeHtml(course?.name)}</span>
+            <span class="text-xs text-slate-400">${escapeHtml(n.date)}</span>
+          </div>
+          <h4 class="font-bold text-slate-900">${escapeHtml(n.title)}</h4>
+          <p class="text-sm text-slate-600">${escapeHtml(n.summary)}</p>
+          ${n.todo ? `<p class="text-xs text-slate-500"><strong>Perlu dipelajari:</strong> ${escapeHtml(n.todo)}</p>` : ''}
+          ${n.references ? `<p class="text-xs text-slate-500"><strong>Referensi:</strong> ${escapeHtml(n.references)}</p>` : ''}
+          ${linked ? `<p class="text-xs text-blue-600 font-medium">Terhubung ke tugas: ${escapeHtml(linked.title)}</p>` : ''}
+          <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
+            <button onclick="openNoteModal('${n.id}')" class="text-xs font-medium text-blue-600 hover:underline cursor-pointer">Edit</button>
+            <button onclick="deleteNote('${n.id}')" class="text-xs font-medium text-red-600 hover:underline cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotesView(main) {
+      main.innerHTML = `
+        <div class="flex justify-between items-center">
+          <p class="text-sm text-slate-600">Catatan perkuliahan pribadi lintas mata kuliah.</p>
+          <button onclick="openNoteModal(null, 'mkn')" class="flex items-center gap-1.5 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i> Catatan Baru
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${state.notes.map(renderNoteCardHTML).join('')}
+        </div>
+      `;
+    }
+
+    function renderSettingsView(main) {
+      main.innerHTML = `
+        <div class="max-w-2xl space-y-5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-slate-900">Identitas Akademik</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div><p class="text-xs text-slate-500">NIM / Username</p><p class="font-semibold text-slate-900">${NIM_OWNER}</p></div>
+              <div><p class="text-xs text-slate-500">Institusi</p><p class="font-semibold text-slate-900">Politeknik Keuangan Negara STAN</p></div>
+              <div><p class="text-xs text-slate-500">Periode Aktif</p><p class="font-semibold text-slate-900">Semester Ganjil 2026/2027</p></div>
+              <div><p class="text-xs text-slate-500">Total Beban Studi</p><p class="font-semibold text-slate-900">8 Mata Kuliah (21 SKS)</p></div>
+            </div>
+          </div>
+
+          <form id="change-pass-form" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-slate-900">Ubah Kata Sandi (SHA-256)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="old-pass" type="password" required placeholder="Kata sandi lama" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+              <input id="new-pass" type="password" required minlength="6" placeholder="Kata sandi baru (min 6 karakter)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="bg-slate-900 hover:bg-blue-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Simpan Kata Sandi Baru</button>
+          </form>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+            <h3 class="font-bold text-slate-900">Backup & Pemulihan Data (localStorage)</h3>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportBackup()" class="flex items-center gap-2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i> Export Backup JSON
+              </button>
+              <label class="flex items-center gap-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Import Backup JSON
+                <input id="import-json-input" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('change-pass-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const oldP = document.getElementById('old-pass').value;
+        const newP = document.getElementById('new-pass').value;
+        const oldHash = await sha256(oldP);
+        if (oldHash !== state.passwordHash) {
+          showToast('Kata sandi lama tidak cocok.', 'error');
+          return;
+        }
+        state.passwordHash = await sha256(newP);
+        saveState();
+        e.target.reset();
+        showToast('Kata sandi berhasil diperbarui.');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed.assignments)) throw new Error('Format tidak valid');
+            state = { ...state, ...parsed };
+            saveState();
+            renderMain();
+            showToast('Backup JSON berhasil diimpor.');
+          } catch (err) {
+            showToast('File backup JSON tidak valid.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // =========================================================================
+    // MODALS
+    // =========================================================================
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = html;
+      root.classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    window.openAssignmentModal = (id = null, defaultCourseId = 'mkn') => {
+      const a = id ? state.assignments.find((x) => x.id === id) : null;
+      const f = a || {
+        id: '', title: '', courseId: defaultCourseId, description: '',
+        givenDate: addDaysISO(0), deadline: addDaysISO(7), priority: 'Sedang',
+        status: 'Belum dikerjakan', platform: 'LMS PKN STAN', submissionLink: LMS_URL,
+        referenceLink: '', notes: '', attachmentName: '', attachmentData: ''
+      };
+      openModal(`
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl overflow-hidden my-8">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">${f.id ? 'Edit Tugas' : 'Tambah Tugas Baru'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="assignment-form" class="p-5 space-y-3 max-h-[75vh] overflow-y-auto">
+            <input type="hidden" id="af-id" value="${f.id}" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tugas *</label>
+              <input id="af-title" required value="${escapeHtml(f.title)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Kuliah</label>
+                <select id="af-course" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                  ${COURSES.map((c) => `<option value="${c.id}" ${f.courseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Platform</label>
+                <select id="af-platform" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                  <option ${f.platform === 'LMS PKN STAN' ? 'selected' : ''}>LMS PKN STAN</option>
+                  <option ${f.platform === 'Google Drive' ? 'selected' : ''}>Google Drive</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Diberikan</label><input id="af-given" type="date" value="${f.givenDate}" class="w-full border border-slate-300 rounded-xl px-2 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Deadline *</label><input id="af-deadline" type="date" required value="${f.deadline}" class="w-full border border-slate-300 rounded-xl px-2 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Prioritas</label>
+                <select id="af-priority" class="w-full border border-slate-300 rounded-xl px-2 py-2 text-xs bg-white">
+                  ${PRIORITY_OPTIONS.map((p) => `<option ${f.priority === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                <select id="af-status" class="w-full border border-slate-300 rounded-xl px-2 py-2 text-xs bg-white">
+                  ${STATUS_OPTIONS.map((s) => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi</label><textarea id="af-desc" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(f.description)}</textarea></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Link Pengumpulan</label><input id="af-link" type="url" value="${escapeHtml(f.submissionLink)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Lampiran File</label><input id="af-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" class="w-full text-xs" /></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+              <button type="submit" class="px-5 py-2 text-xs font-semibold bg-slate-900 hover:bg-blue-900 text-white rounded-xl cursor-pointer">Simpan Tugas</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('assignment-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('af-file');
+        const obj = {
+          id: document.getElementById('af-id').value || `a-${Date.now()}`,
+          title: document.getElementById('af-title').value,
+          courseId: document.getElementById('af-course').value,
+          platform: document.getElementById('af-platform').value,
+          givenDate: document.getElementById('af-given').value,
+          deadline: document.getElementById('af-deadline').value,
+          priority: document.getElementById('af-priority').value,
+          status: document.getElementById('af-status').value,
+          description: document.getElementById('af-desc').value,
+          submissionLink: document.getElementById('af-link').value,
+          attachmentName: fileInput.files[0]?.name || f.attachmentName || '',
+          attachmentData: f.attachmentData || ''
+        };
+        if (f.id) {
+          state.assignments = state.assignments.map((x) => (x.id === obj.id ? obj : x));
+          showToast('Tugas berhasil diperbarui.');
+        } else {
+          state.assignments.unshift(obj);
+          showToast('Tugas baru berhasil ditambahkan.');
+        }
+        saveState();
+        closeModal();
+        renderMain();
+      });
+    };
+
+    window.openSubmitModal = (id) => {
+      const a = state.assignments.find((x) => x.id === id);
+      if (!a) return;
+      openModal(`
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">Kirim Tugas (Semi-Otomatis)</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800">
+              <strong>${escapeHtml(a.title)}</strong>
+              <p class="mt-1">Unggah file secara manual di LMS / Google Drive, lalu konfirmasi bukti pengumpulan di bawah ini.</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="${LMS_URL}" target="_blank" rel="noreferrer" class="flex-1 py-2 text-xs font-semibold rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600"></i> Buka LMS</a>
+              <a href="${GDRIVE_URL}" target="_blank" rel="noreferrer" class="flex-1 py-2 text-xs font-semibold rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-600"></i> Google Drive</a>
+            </div>
+            <select id="sm-platform" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+              <option ${a.platform === 'LMS PKN STAN' ? 'selected' : ''}>LMS PKN STAN</option>
+              <option ${a.platform === 'Google Drive' ? 'selected' : ''}>Google Drive</option>
+            </select>
+            <input id="sm-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" class="w-full text-xs" />
+            <input id="sm-link" type="url" value="${escapeHtml(a.submissionLink || LMS_URL)}" placeholder="Link pengumpulan" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="sm-note" placeholder="Catatan bukti (opsional)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+              <button onclick="confirmSubmit('${a.id}')" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl cursor-pointer">Tandai Sudah Dikumpulkan</button>
+            </div>
+          </div>
+        </div>
+      `);
+    };
+
+    window.confirmSubmit = (id) => {
+      const a = state.assignments.find((x) => x.id === id);
+      if (!a) return;
+      const platform = document.getElementById('sm-platform').value;
+      const link = document.getElementById('sm-link').value;
+      const proofNote = document.getElementById('sm-note').value;
+      const fileEl = document.getElementById('sm-file');
+      const fileName = fileEl.files[0]?.name || a.attachmentName || 'Bukti_Pengumpulan';
+      const now = new Date();
+      const submittedAt = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)} WIB`;
+
+      state.submissions.unshift({
+        id: `s-${Date.now()}`, assignmentId: a.id, assignmentTitle: a.title,
+        courseId: a.courseId, platform, fileName, link, submittedAt, proofNote
+      });
+      a.status = 'Sudah dikumpulkan';
+      a.platform = platform;
+      a.submissionLink = link;
+      a.attachmentName = fileName;
+      saveState();
+      closeModal();
+      renderMain();
+      showToast('Bukti pengumpulan berhasil dicatat.');
+    };
+
+    window.confirmDeleteAssignment = (id) => {
+      state.assignments = state.assignments.filter((a) => a.id !== id);
+      saveState();
+      renderMain();
+      showToast('Tugas berhasil dihapus.');
+    };
+
+    window.openMaterialModal = (id = null, defaultCourseId = 'mkn') => {
+      openModal(`
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">Upload / Tambah Dokumen</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="mat-form" class="p-5 space-y-3">
+            <input id="mf-title" required placeholder="Judul dokumen *" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="mf-course" class="border border-slate-300 rounded-xl px-2 py-2 text-xs bg-white">
+                ${COURSES.map((c) => `<option value="${c.id}" ${c.id === defaultCourseId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+              <select id="mf-cat" class="border border-slate-300 rounded-xl px-2 py-2 text-xs bg-white">
+                ${DOC_CATEGORIES.map((c) => `<option>${c}</option>`).join('')}
+              </select>
+            </div>
+            <input id="mf-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" class="w-full text-xs" />
+            <input id="mf-notes" placeholder="Catatan dokumen" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+              <button type="submit" class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl cursor-pointer">Simpan</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('mat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const f = document.getElementById('mf-file').files[0];
+        const mat = {
+          id: `m-${Date.now()}`,
+          title: document.getElementById('mf-title').value,
+          courseId: document.getElementById('mf-course').value,
+          category: document.getElementById('mf-cat').value,
+          fileName: f ? f.name : 'Dokumen_Tanpa_File',
+          fileSize: f ? `${(f.size / (1024 * 1024)).toFixed(2)} MB` : '-',
+          uploadedAt: addDaysISO(0),
+          notes: document.getElementById('mf-notes').value,
+          fileData: ''
+        };
+        if (f && f.size < 1.5 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            mat.fileData = ev.target.result;
+            state.materials.unshift(mat);
+            saveState();
+            closeModal();
+            renderMain();
+            showToast('Dokumen berhasil disimpan.');
+          };
+          reader.readAsDataURL(f);
+        } else {
+          state.materials.unshift(mat);
+          saveState();
+          closeModal();
+          renderMain();
+          showToast('Metadata dokumen berhasil disimpan.');
+        }
+      });
+    };
+
+    window.deleteMaterial = (id) => {
+      state.materials = state.materials.filter((m) => m.id !== id);
+      saveState();
+      renderMain();
+      showToast('Dokumen berhasil dihapus.');
+    };
+
+    window.openNoteModal = (id = null, defaultCourseId = 'mkn') => {
+      const n = id ? state.notes.find((x) => x.id === id) : null;
+      openModal(`
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">${n ? 'Edit Catatan' : 'Catatan Kuliah Baru'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="note-form" class="p-5 space-y-3">
+            <input id="nf-title" required value="${escapeHtml(n?.title || '')}" placeholder="Judul / Pertemuan *" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <select id="nf-course" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+              ${COURSES.map((c) => `<option value="${c.id}" ${(n?.courseId || defaultCourseId) === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+            </select>
+            <textarea id="nf-summary" required rows="3" placeholder="Ringkasan materi *" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(n?.summary || '')}</textarea>
+            <input id="nf-todo" value="${escapeHtml(n?.todo || '')}" placeholder="Hal yang perlu dipelajari" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="nf-ref" value="${escapeHtml(n?.references || '')}" placeholder="Referensi" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <select id="nf-link" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="">-- Hubungkan ke tugas (opsional) --</option>
+              ${state.assignments.map((a) => `<option value="${a.id}" ${n?.linkedAssignmentId === a.id ? 'selected' : ''}>${escapeHtml(a.title)}</option>`).join('')}
+            </select>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+              <button type="submit" class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl cursor-pointer">Simpan Catatan</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('note-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const obj = {
+          id: n?.id || `n-${Date.now()}`,
+          title: document.getElementById('nf-title').value,
+          courseId: document.getElementById('nf-course').value,
+          summary: document.getElementById('nf-summary').value,
+          todo: document.getElementById('nf-todo').value,
+          references: document.getElementById('nf-ref').value,
+          linkedAssignmentId: document.getElementById('nf-link').value,
+          date: n?.date || addDaysISO(0)
+        };
+        if (n) {
+          state.notes = state.notes.map((x) => (x.id === obj.id ? obj : x));
+          showToast('Catatan berhasil diperbarui.');
+        } else {
+          state.notes.unshift(obj);
+          showToast('Catatan baru berhasil dibuat.');
+        }
+        saveState();
+        closeModal();
+        renderMain();
+      });
+    };
+
+    window.deleteNote = (id) => {
+      state.notes = state.notes.filter((n) => n.id !== id);
+      saveState();
+      renderMain();
+      showToast('Catatan berhasil dihapus.');
+    };
+
+    window.exportBackup = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-campus-planner-backup-${addDaysISO(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.');
+    };
+
+    // Navigation helpers
+    window.navigateTo = (view) => {
+      activeView = view;
+      courseTab = 'tugas';
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+      renderMain();
+    };
+    window.setCourseTab = (tab) => { courseTab = tab; renderMain(); };
+    window.shiftCalendar = (delta) => { calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + delta, 1); renderMain(); };
+    window.setCalMode = (mode) => { calendarMode = mode; renderMain(); };
+
+    function bindNavButtons() {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.onclick = () => navigateTo(btn.getAttribute('data-nav'));
+      });
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    (async function init() {
+      await loadState();
+      lucide.createIcons();
+
+      // Check existing session
+      if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        renderMain();
+      }
+
+      // Login submit
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const user = document.getElementById('login-username').value.trim();
+        const pass = document.getElementById('login-password').value;
+        const errBox = document.getElementById('login-error');
+        const errText = document.getElementById('login-error-text');
+
+        if (user !== NIM_OWNER) {
+          errText.textContent = 'Username/NIM tidak terdaftar. Akses khusus pemilik akun.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const passHash = await sha256(pass);
+        if (passHash !== state.passwordHash) {
+          errText.textContent = 'Kata sandi salah. Silakan coba lagi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        errBox.classList.add('hidden');
+        sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        renderMain();
+        showToast('Selamat datang kembali, 4121240043!');
+      });
+
+      // Logout
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+      });
+
+      // Sidebar toggles
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.remove('hidden');
+      });
+      const closeSb = () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      };
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeSb);
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeSb);
+
+      document.getElementById('toggle-courses-btn').addEventListener('click', () => {
+        coursesExpanded = !coursesExpanded;
+        renderSidebarCourses();
+        lucide.createIcons();
+      });
+
+      document.getElementById('header-add-task-btn').addEventListener('click', () => openAssignmentModal());
+
+      // Notification dropdown
+      document.getElementById('notif-btn').addEventListener('click', () => {
+        const dd = document.getElementById('notif-dropdown');
+        dd.classList.toggle('hidden');
+        if (!dd.classList.contains('hidden')) {
+          state.readNotifIds = getNotifications().map((n) => n.id);
+          saveState();
+          renderNotifications();
+        }
+      });
+      document.getElementById('close-notif-btn').addEventListener('click', () => {
+        document.getElementById('notif-dropdown').classList.add('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
